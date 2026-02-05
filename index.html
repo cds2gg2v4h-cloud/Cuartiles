@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Cuartiles - Ejercicios Resueltos</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            overflow: hidden;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: -10px;
+            margin-left: -10px;
+            margin-right: -10px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+        
+        .section-title {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary-color);
+        }
+        
+        .data-input-section {
+            grid-column: 1 / -1;
+        }
+        
+        .example-section {
+            background-color: #e8f4fc;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .step-explanation {
+            background-color: #fff8e1;
+            border-left: 5px solid var(--warning-color);
+        }
+        
+        .results-section {
+            background-color: #e8f7ef;
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .data-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-example {
+            background-color: #9b59b6;
+        }
+        
+        .btn-example:hover {
+            background-color: #8e44ad;
+        }
+        
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .quartile-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-top: 5px solid;
+            transition: transform 0.3s;
+        }
+        
+        .quartile-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .q1 {
+            border-top-color: var(--accent-color);
+        }
+        
+        .q2 {
+            border-top-color: var(--warning-color);
+        }
+        
+        .q3 {
+            border-top-color: var(--primary-color);
+        }
+        
+        .quartile-label {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .quartile-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .step {
+            display: flex;
+            margin-bottom: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .step-number {
+            background-color: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content h4 {
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+        }
+        
+        .step-content p {
+            color: #555;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .formula {
+            background-color: var(--light-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .data-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .data-point {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .data-point.q1-point {
+            background-color: var(--accent-color);
+        }
+        
+        .data-point.q2-point {
+            background-color: var(--warning-color);
+        }
+        
+        .data-point.q3-point {
+            background-color: var(--primary-color);
+        }
+        
+        .explanation-text {
+            margin-top: 15px;
+            color: #555;
+            line-height: 1.7;
+        }
+        
+        .example-box {
+            background-color: var(--light-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .example-title {
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        .example-data {
+            font-family: 'Courier New', monospace;
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .interactive-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .info-box h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .definition-list {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+        
+        .definition-list li {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .definition-list strong {
+            color: var(--secondary-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .method-selector {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .method-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .method-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .method-btn:hover:not(.active) {
+            background: #e8f4fc;
+        }
+        
+        .method-explanation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 3px solid var(--warning-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Cuartiles</h1>
+            <p class="subtitle">Calcula Q1, Q2 (mediana) y Q3 con explicación paso a paso</p>
+        </header>
+        
+        <div class="content">
+            <div class="section data-input-section">
+                <h2 class="section-title">📊 Ingresa tus datos</h2>
+                <div class="data-input">
+                    <textarea id="data-input" placeholder="Ingresa los números separados por comas, espacios o saltos de línea. Ejemplo: 12, 15, 18, 22, 24, 27, 30, 32, 35, 40"></textarea>
+                    
+                    <div class="method-selector">
+                        <div class="method-btn active" data-method="exclusive">Método Exclusivo</div>
+                        <div class="method-btn" data-method="inclusive">Método Inclusivo</div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <button class="btn" id="calculate-btn">
+                            <span>Calcular Cuartiles</span>
+                        </button>
+                        <button class="btn btn-example" id="load-example-btn">
+                            <span>Cargar Ejemplo</span>
+                        </button>
+                        <button class="btn btn-secondary" id="clear-btn">
+                            <span>Limpiar Datos</span>
+                        </button>
+                    </div>
+                    
+                    <div class="method-explanation">
+                        <strong>Diferencia entre métodos:</strong>
+                        <p><strong>Método Exclusivo:</strong> La mediana no se incluye al calcular Q1 y Q3 (usado en Excel por defecto).</p>
+                        <p><strong>Método Inclusivo:</strong> La mediana se incluye al calcular Q1 y Q3 (usado en muchos libros de texto).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section example-section">
+                <h2 class="section-title">📚 Ejemplo de Ejercicio</h2>
+                <p><strong>Problema:</strong> Calcular los cuartiles de las siguientes calificaciones de 15 estudiantes en un examen de matemáticas:</p>
+                
+                <div class="example-box">
+                    <div class="example-title">Datos del ejercicio:</div>
+                    <div class="example-data">85, 92, 78, 90, 88, 76, 95, 89, 82, 91, 87, 79, 93, 86, 84</div>
+                    
+                    <div class="example-title">Pasos de solución:</div>
+                    <ol>
+                        <li>Ordenar datos de menor a mayor</li>
+                        <li>Identificar la posición de la mediana (Q2)</li>
+                        <li>Calcular Q1 (primer cuartil)</li>
+                        <li>Calcular Q3 (tercer cuartil)</li>
+                    </ol>
+                    
+                    <div class="example-title">Solución esperada (Método Exclusivo):</div>
+                    <div class="results-container" style="margin-top: 10px;">
+                        <div class="quartile-box q1">
+                            <div class="quartile-label">Primer Cuartil (Q1)</div>
+                            <div class="quartile-value">82</div>
+                            <div style="font-size: 0.85rem;">25% de calificaciones ≤ 82</div>
+                        </div>
+                        <div class="quartile-box q2">
+                            <div class="quartile-label">Segundo Cuartil (Q2 - Mediana)</div>
+                            <div class="quartile-value">87</div>
+                            <div style="font-size: 0.85rem;">50% de calificaciones ≤ 87</div>
+                        </div>
+                        <div class="quartile-box q3">
+                            <div class="quartile-label">Tercer Cuartil (Q3)</div>
+                            <div class="quartile-value">91</div>
+                            <div style="font-size: 0.85rem;">75% de calificaciones ≤ 91</div>
+                        </div>
+                    </div>
+                    
+                    <div class="example-title">Interpretación:</div>
+                    <p>• El 25% de los estudiantes obtuvo 82 puntos o menos</p>
+                    <p>• La mitad de los estudiantes obtuvo 87 puntos o menos</p>
+                    <p>• El 75% de los estudiantes obtuvo 91 puntos o menos</p>
+                    <p>• El 25% mejor calificado obtuvo más de 91 puntos</p>
+                </div>
+            </div>
+            
+            <div class="section results-section">
+                <h2 class="section-title">📈 Resultados</h2>
+                <div id="results-placeholder">
+                    <p style="text-align: center; color: #7f8c8d; padding: 40px 0;">
+                        Ingresa datos y haz clic en "Calcular Cuartiles" para ver los resultados
+                    </p>
+                </div>
+                <div id="results-display" style="display: none;">
+                    <div class="results-container" id="quartiles-results"></div>
+                    
+                    <div class="chart-container">
+                        <canvas id="quartiles-chart"></canvas>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>📋 Datos Ordenados:</h4>
+                        <div class="data-list" id="sorted-data"></div>
+                    </div>
+                    
+                    <div class="explanation-text" id="interpretation"></div>
+                </div>
+            </div>
+            
+            <div class="section step-explanation">
+                <h2 class="section-title">🔍 Explicación Paso a Paso</h2>
+                <div id="step-by-step-explanation">
+                    <p style="text-align: center; color: #7f8c8d; padding: 20px 0;">
+                        Los pasos detallados aparecerán aquí después del cálculo
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h4>📘 ¿Qué son los cuartiles?</h4>
+            <p>Los cuartiles son medidas de posición que dividen un conjunto de datos ordenados en cuatro partes iguales:</p>
+            
+            <ul class="definition-list">
+                <li><strong>Q1 (Primer cuartil):</strong> Valor por debajo del cual se encuentra el 25% de los datos. Es el percentil 25.</li>
+                <li><strong>Q2 (Segundo cuartil):</strong> Es la mediana, divide los datos en dos partes iguales. El 50% de los datos está por debajo de este valor.</li>
+                <li><strong>Q3 (Tercer cuartil):</strong> Valor por debajo del cual se encuentra el 75% de los datos. Es el percentil 75.</li>
+            </ul>
+            
+            <div class="formula">
+                <strong>Fórmula para la posición de un cuartil:</strong><br>
+                Posición Q<sub>i</sub> = i × (n + 1) / 4<br>
+                Donde i = 1, 2, 3 y n = número de datos<br>
+                Nota: Si la posición no es un número entero, se interpola entre los valores adyacentes.
+            </div>
+            
+            <div class="interactive-section">
+                <button class="btn btn-success" id="show-formulas-btn">
+                    <span>Ver Fórmulas Detalladas</span>
+                </button>
+                <button class="btn btn-secondary" id="show-applications-btn">
+                    <span>Aplicaciones Prácticas</span>
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Calculadora de Cuartiles - Herramienta educativa para estadística descriptiva</p>
+            <p>© 2023 - Para uso educativo</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos de ejemplo
+        const exampleData = [85, 92, 78, 90, 88, 76, 95, 89, 82, 91, 87, 79, 93, 86, 84];
+        
+        // Variables para los gráficos
+        let quartilesChart = null;
+        let currentMethod = 'exclusive';
+        
+        // Cargar datos de ejemplo
+        document.getElementById('load-example-btn').addEventListener('click', function() {
+            document.getElementById('data-input').value = exampleData.join(', ');
+            calculateQuartiles();
+        });
+        
+        // Limpiar datos
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            document.getElementById('data-input').value = '';
+            document.getElementById('results-placeholder').style.display = 'block';
+            document.getElementById('results-display').style.display = 'none';
+            document.getElementById('step-by-step-explanation').innerHTML = `
+                <p style="text-align: center; color: #7f8c8d; padding: 20px 0;">
+                    Los pasos detallados aparecerán aquí después del cálculo
+                </p>
+            `;
+            
+            // Destruir gráfico si existe
+            if (quartilesChart) {
+                quartilesChart.destroy();
+                quartilesChart = null;
+            }
+        });
+        
+        // Calcular cuartiles
+        document.getElementById('calculate-btn').addEventListener('click', calculateQuartiles);
+        
+        // Seleccionar método
+        document.querySelectorAll('.method-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMethod = this.dataset.method;
+                if (document.getElementById('data-input').value.trim()) {
+                    calculateQuartiles();
+                }
+            });
+        });
+        
+        // Mostrar fórmulas
+        document.getElementById('show-formulas-btn').addEventListener('click', function() {
+            alert(
+                "FÓRMULAS PARA CALCULAR CUARTILES:\n\n" +
+                "1. DATOS ORDENADOS: Primero ordenar de menor a mayor\n\n" +
+                "2. POSICIÓN DE LOS CUARTILES:\n" +
+                "   • Posición Q1 = (n + 1) / 4\n" +
+                "   • Posición Q2 = 2 × (n + 1) / 4 = (n + 1) / 2\n" +
+                "   • Posición Q3 = 3 × (n + 1) / 4\n\n" +
+                "3. SI LA POSICIÓN NO ES ENTERA:\n" +
+                "   • Sea p = posición decimal\n" +
+                "   • Sea k = parte entera de p\n" +
+                "   • Sea d = parte decimal de p\n" +
+                "   • Valor = X[k] + d × (X[k+1] - X[k])\n\n" +
+                "EJEMPLO CON 7 DATOS:\n" +
+                "Datos: [10, 15, 20, 25, 30, 35, 40]\n" +
+                "n = 7\n" +
+                "Posición Q2 = (7 + 1) / 2 = 4 → Q2 = 25\n" +
+                "Posición Q1 = (7 + 1) / 4 = 2 → Q1 = 15\n" +
+                "Posición Q3 = 3 × (7 + 1) / 4 = 6 → Q3 = 35"
+            );
+        });
+        
+        // Mostrar aplicaciones prácticas
+        document.getElementById('show-applications-btn').addEventListener('click', function() {
+            alert(
+                "APLICACIONES PRÁCTICAS DE LOS CUARTILES:\n\n" +
+                "📊 ANÁLISIS ACADÉMICO:\n" +
+                "• Determinar rangos de calificaciones\n" +
+                "• Identificar estudiantes que necesitan apoyo\n" +
+                "• Establecer criterios de excelencia\n\n" +
+                "💰 ESTADÍSTICAS ECONÓMICAS:\n" +
+                "• Analizar distribución de ingresos\n" +
+                "• Estudio de pobreza y desigualdad\n" +
+                "• Segmentación de mercados\n\n" +
+                "🏥 CIENCIAS DE LA SALUD:\n" +
+                "• Establecer rangos normales en pruebas clínicas\n" +
+                "• Analizar distribución de indicadores de salud\n" \\
+                "• Estudios epidemiológicos\n\n" +
+                "🏭 CONTROL DE CALIDAD:\n" +
+                "• Identificar valores atípicos en producción\n" +
+                "• Establecer especificaciones de producto\n" \\
+                "• Análisis de variabilidad\n\n" +
+                "📈 FINANZAS:\n" \\
+                "• Análisis de rendimientos de inversión\n" \\
+                "• Evaluación de riesgo\n" \\
+                "• Estudios de mercado"
+            );
+        });
+        
+        // Función principal para calcular cuartiles
+        function calculateQuartiles() {
+            // Obtener datos del textarea
+            const input = document.getElementById('data-input').value;
+            
+            if (!input.trim()) {
+                alert('Por favor, ingresa algunos datos para calcular los cuartiles.');
+                return;
+            }
+            
+            // Convertir entrada a array de números
+            const data = parseInputData(input);
+            
+            if (data.length < 3) {
+                alert('Se necesitan al menos 3 datos para calcular cuartiles significativos.');
+                return;
+            }
+            
+            // Ordenar datos
+            const sortedData = [...data].sort((a, b) => a - b);
+            
+            // Calcular cuartiles según el método seleccionado
+            let q1, q2, q3;
+            
+            if (currentMethod === 'exclusive') {
+                // Método exclusivo (Excel)
+                q2 = calculateMedian(sortedData);
+                const lowerHalf = sortedData.filter(x => x < q2);
+                const upperHalf = sortedData.filter(x => x > q2);
+                q1 = calculateMedian(lowerHalf);
+                q3 = calculateMedian(upperHalf);
+            } else {
+                // Método inclusivo (libros de texto)
+                q1 = calculateQuartileByPosition(sortedData, 1);
+                q2 = calculateQuartileByPosition(sortedData, 2);
+                q3 = calculateQuartileByPosition(sortedData, 3);
+            }
+            
+            // Mostrar resultados
+            displayResults(sortedData, q1, q2, q3);
+            
+            // Mostrar explicación paso a paso
+            displayStepByStep(sortedData, q1, q2, q3);
+            
+            // Crear gráfico
+            createChart(sortedData, q1, q2, q3);
+        }
+        
+        // Función para convertir entrada de texto a array de números
+        function parseInputData(input) {
+            // Reemplazar múltiples separadores por comas
+            const cleanedInput = input
+                .replace(/\n/g, ',')
+                .replace(/\s+/g, ',')
+                .replace(/,,+/g, ',');
+            
+            // Convertir a array y luego a números
+            return cleanedInput
+                .split(',')
+                .map(item => parseFloat(item.trim()))
+                .filter(item => !isNaN(item));
+        }
+        
+        // Función para calcular la mediana
+        function calculateMedian(data) {
+            const n = data.length;
+            if (n === 0) return null;
+            
+            if (n % 2 === 0) {
+                // Número par de elementos
+                return (data[n/2 - 1] + data[n/2]) / 2;
+            } else {
+                // Número impar de elementos
+                return data[Math.floor(n/2)];
+            }
+        }
+        
+        // Función para calcular cuartil por posición (método inclusivo)
+        function calculateQuartileByPosition(data, quartileNumber) {
+            const n = data.length;
+            
+            // Calcular posición del cuartil
+            let position = quartileNumber * (n + 1) / 4;
+            
+            // Si la posición es un número entero
+            if (Number.isInteger(position)) {
+                return data[position - 1]; // -1 porque los arrays empiezan en 0
+            } else {
+                // Interpolar entre los valores adyacentes
+                const lowerIndex = Math.floor(position) - 1;
+                const upperIndex = Math.ceil(position) - 1;
+                const fraction = position - Math.floor(position);
+                
+                return data[lowerIndex] + fraction * (data[upperIndex] - data[lowerIndex]);
+            }
+        }
+        
+        // Función para mostrar resultados
+        function displayResults(sortedData, q1, q2, q3) {
+            // Ocultar placeholder y mostrar resultados
+            document.getElementById('results-placeholder').style.display = 'none';
+            document.getElementById('results-display').style.display = 'block';
+            
+            // Mostrar cuartiles
+            const resultsContainer = document.getElementById('quartiles-results');
+            resultsContainer.innerHTML = `
+                <div class="quartile-box q1">
+                    <div class="quartile-label">Primer Cuartil (Q1)</div>
+                    <div class="quartile-value">${q1.toFixed(2)}</div>
+                    <div style="font-size: 0.9rem; color: #7f8c8d; margin-top: 5px;">25% de los datos ≤ ${q1.toFixed(2)}</div>
+                </div>
+                <div class="quartile-box q2">
+                    <div class="quartile-label">Segundo Cuartil (Q2 - Mediana)</div>
+                    <div class="quartile-value">${q2.toFixed(2)}</div>
+                    <div style="font-size: 0.9rem; color: #7f8c8d; margin-top: 5px;">50% de los datos ≤ ${q2.toFixed(2)}</div>
+                </div>
+                <div class="quartile-box q3">
+                    <div class="quartile-label">Tercer Cuartil (Q3)</div>
+                    <div class="quartile-value">${q3.toFixed(2)}</div>
+                    <div style="font-size: 0.9rem; color: #7f8c8d; margin-top: 5px;">75% de los datos ≤ ${q3.toFixed(2)}</div>
+                </div>
+            `;
+            
+            // Mostrar datos ordenados
+            const dataList = document.getElementById('sorted-data');
+            dataList.innerHTML = '';
+            
+            sortedData.forEach((value, index) => {
+                const dataPoint = document.createElement('div');
+                dataPoint.className = 'data-point';
+                
+                // Colorear los puntos de los cuartiles
+                const tolerance = 0.01;
+                if (Math.abs(value - q1) < tolerance) {
+                    dataPoint.classList.add('q1-point');
+                    dataPoint.title = 'Primer Cuartil (Q1)';
+                } else if (Math.abs(value - q2) < tolerance) {
+                    dataPoint.classList.add('q2-point');
+                    dataPoint.title = 'Mediana (Q2)';
+                } else if (Math.abs(value - q3) < tolerance) {
+                    dataPoint.classList.add('q3-point');
+                    dataPoint.title = 'Tercer Cuartil (Q3)';
+                }
+                
+                dataPoint.textContent = value;
+                dataPoint.style.cursor = 'pointer';
+                dataList.appendChild(dataPoint);
+            });
+            
+            // Calcular y mostrar interpretación
+            const iqr = q3 - q1;
+            const lowerBound = q1 - 1.5 * iqr;
+            const upperBound = q3 + 1.5 * iqr;
+            const outliers = sortedData.filter(value => value < lowerBound || value > upperBound);
+            
+            let interpretation = `<h4>📝 Interpretación de los resultados:</h4>`;
+            interpretation += `<p>• <strong>Rango intercuartílico (IQR):</strong> ${iqr.toFixed(2)} (Q3 - Q1 = ${q3.toFixed(2)} - ${q1.toFixed(2)})</p>`;
+            interpretation += `<p>• El <strong>50% central</strong> de los datos se encuentra entre ${q1.toFixed(2)} y ${q3.toFixed(2)}</p>`;
+            interpretation += `<p>• <strong>Rango total:</strong> ${sortedData[0]} a ${sortedData[sortedData.length-1]}</p>`;
+            
+            if (outliers.length > 0) {
+                interpretation += `<p>• <strong>⚠ Posibles valores atípicos detectados:</strong> ${outliers.join(', ')}</p>`;
+                interpretation += `<p>• Estos valores están fuera del rango aceptable [${lowerBound.toFixed(2)}, ${upperBound.toFixed(2)}]</p>`;
+            } else {
+                interpretation += `<p>• ✅ No se detectaron valores atípicos en los datos</p>`;
+            }
+            
+            interpretation += `<p>• <strong>Método utilizado:</strong> ${currentMethod === 'exclusive' ? 'Exclusivo' : 'Inclusivo'}</p>`;
+            
+            document.getElementById('interpretation').innerHTML = interpretation;
+        }
+        
+        // Función para mostrar explicación paso a paso
+        function displayStepByStep(sortedData, q1, q2, q3) {
+            const n = sortedData.length;
+            const stepsContainer = document.getElementById('step-by-step-explanation');
+            
+            let stepsHTML = '';
+            
+            // Paso 1: Ordenar datos
+            stepsHTML += `
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Ordenar los datos de menor a mayor</h4>
+                        <p>Datos originales convertidos y ordenados:</p>
+                        <div class="highlight" style="padding: 10px; margin: 10px 0;">${sortedData.join(', ')}</div>
+                        <p>Número total de datos (n): <span class="highlight">${n}</span></p>
+                        <p>Datos ordenados correctamente de menor (${sortedData[0]}) a mayor (${sortedData[n-1]})</p>
+                    </div>
+                </div>
+            `;
+            
+            // Paso 2: Calcular Q2 (mediana)
+            let q2Explanation = '';
+            if (currentMethod === 'exclusive') {
+                // Explicación método exclusivo
+                if (n % 2 === 0) {
+                    const mid1 = sortedData[n/2 - 1];
+                    const mid2 = sortedData[n/2];
+                    q2Explanation = `Como tenemos ${n} datos (número par), la mediana es el promedio de los dos valores centrales:<br>`;
+                    q2Explanation += `<div class="formula">Q2 = (${mid1} + ${mid2}) / 2 = ${q2.toFixed(2)}</div>`;
+                } else {
+                    const midIndex = Math.floor(n/2);
+                    q2Explanation = `Como tenemos ${n} datos (número impar), la mediana es el valor central:<br>`;
+                    q2Explanation += `<div class="formula">Q2 = valor en posición ${midIndex + 1} = ${sortedData[midIndex]} = ${q2.toFixed(2)}</div>`;
+                }
+            } else {
+                // Explicación método inclusivo
+                const q2Position = 2 * (n + 1) / 4;
+                q2Explanation = `Usando la fórmula para Q2:<br>`;
+                q2Explanation += `<div class="formula">Posición Q2 = 2 × (n + 1) / 4 = 2 × (${n} + 1) / 4 = ${q2Position.toFixed(2)}</div>`;
+                
+                if (Number.isInteger(q2Position)) {
+                    q2Explanation += `La posición es entera, entonces Q2 = valor en posición ${q2Position} = ${q2.toFixed(2)}`;
+                } else {
+                    const lowerIdx = Math.floor(q2Position) - 1;
+                    const upperIdx = Math.ceil(q2Position) - 1;
+                    const fraction = q2Position - Math.floor(q2Position);
+                    q2Explanation += `Interpolamos entre posiciones ${Math.floor(q2Position)} y ${Math.ceil(q2Position)}:<br>`;
+                    q2Explanation += `<div class="formula">Q2 = ${sortedData[lowerIdx]} + ${fraction.toFixed(2)} × (${sortedData[upperIdx]} - ${sortedData[lowerIdx]}) = ${q2.toFixed(2)}</div>`;
+                }
+            }
+            
+            stepsHTML += `
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Calcular Q2 (Mediana)</h4>
+                        <p>La mediana divide los datos en dos partes iguales.</p>
+                        ${q2Explanation}
+                        <p><strong>Resultado: Q2 = ${q2.toFixed(2)}</strong></p>
+                    </div>
+                </div>
+            `;
+            
+            // Paso 3: Calcular Q1
+            let q1Explanation = '';
+            if (currentMethod === 'exclusive') {
+                // Método exclusivo
+                const lowerHalf = sortedData.filter(x => x < q2);
+                const nLower = lowerHalf.length;
+                q1Explanation = `En el método exclusivo, Q1 es la mediana de la primera mitad (valores menores que Q2):<br>`;
+                q1Explanation += `Primera mitad: ${lowerHalf.join(', ')}<br>`;
+                
+                if (nLower % 2 === 0) {
+                    const mid1 = lowerHalf[nLower/2 - 1];
+                    const mid2 = lowerHalf[nLower/2];
+                    q1Explanation += `<div class="formula">Q1 = (${mid1} + ${mid2}) / 2 = ${q1.toFixed(2)}</div>`;
+                } else {
+                    const midIndex = Math.floor(nLower/2);
+                    q1Explanation += `<div class="formula">Q1 = valor central = ${lowerHalf[midIndex]} = ${q1.toFixed(2)}</div>`;
+                }
+            } else {
+                // Método inclusivo
+                const q1Position = (n + 1) / 4;
+                q1Explanation = `Usando la fórmula para Q1:<br>`;
+                q1Explanation += `<div class="formula">Posición Q1 = (n + 1) / 4 = (${n} + 1) / 4 = ${q1Position.toFixed(2)}</div>`;
+                
+                if (Number.isInteger(q1Position)) {
+                    q1Explanation += `La posición es entera, entonces Q1 = valor en posición ${q1Position} = ${q1.toFixed(2)}`;
+                } else {
+                    const lowerIdx = Math.floor(q1Position) - 1;
+                    const upperIdx = Math.ceil(q1Position) - 1;
+                    const fraction = q1Position - Math.floor(q1Position);
+                    q1Explanation += `Interpolamos entre posiciones ${Math.floor(q1Position)} y ${Math.ceil(q1Position)}:<br>`;
+                    q1Explanation += `<div class="formula">Q1 = ${sortedData[lowerIdx]} + ${fraction.toFixed(2)} × (${sortedData[upperIdx]} - ${sortedData[lowerIdx]}) = ${q1.toFixed(2)}</div>`;
+                }
+            }
+            
+            stepsHTML += `
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Calcular Q1 (Primer cuartil)</h4>
+                        <p>Q1 es el valor por debajo del cual se encuentra el 25% de los datos.</p>
+                        ${q1Explanation}
+                        <p><strong>Resultado: Q1 = ${q1.toFixed(2)}</strong></p>
+                    </div>
+                </div>
+            `;
+            
+            // Paso 4: Calcular Q3
+            let q3Explanation = '';
+            if (currentMethod === 'exclusive') {
+                // Método exclusivo
+                const upperHalf = sortedData.filter(x => x > q2);
+                const nUpper = upperHalf.length;
+                q3Explanation = `En el método exclusivo, Q3 es la mediana de la segunda mitad (valores mayores que Q2):<br>`;
+                q3Explanation += `Segunda mitad: ${upperHalf.join(', ')}<br>`;
+                
+                if (nUpper % 2 === 0) {
+                    const mid1 = upperHalf[nUpper/2 - 1];
+                    const mid2 = upperHalf[nUpper/2];
+                    q3Explanation += `<div class="formula">Q3 = (${mid1} + ${mid2}) / 2 = ${q3.toFixed(2)}</div>`;
+                } else {
+                    const midIndex = Math.floor(nUpper/2);
+                    q3Explanation += `<div class="formula">Q3 = valor central = ${upperHalf[midIndex]} = ${q3.toFixed(2)}</div>`;
+                }
+            } else {
+                // Método inclusivo
+                const q3Position = 3 * (n + 1) / 4;
+                q3Explanation = `Usando la fórmula para Q3:<br>`;
+                q3Explanation += `<div class="formula">Posición Q3 = 3 × (n + 1) / 4 = 3 × (${n} + 1) / 4 = ${q3Position.toFixed(2)}</div>`;
+                
+                if (Number.isInteger(q3Position)) {
+                    q3Explanation += `La posición es entera, entonces Q3 = valor en posición ${q3Position} = ${q3.toFixed(2)}`;
+                } else {
+                    const lowerIdx = Math.floor(q3Position) - 1;
+                    const upperIdx = Math.ceil(q3Position) - 1;
+                    const fraction = q3Position - Math.floor(q3Position);
+                    q3Explanation += `Interpolamos entre posiciones ${Math.floor(q3Position)} y ${Math.ceil(q3Position)}:<br>`;
+                    q3Explanation += `<div class="formula">Q3 = ${sortedData[lowerIdx]} + ${fraction.toFixed(2)} × (${sortedData[upperIdx]} - ${sortedData[lowerIdx]}) = ${q3.toFixed(2)}</div>`;
+                }
+            }
+            
+            stepsHTML += `
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Calcular Q3 (Tercer cuartil)</h4>
+                        <p>Q3 es el valor por debajo del cual se encuentra el 75% de los datos.</p>
+                        ${q3Explanation}
+                        <p><strong>Resultado: Q3 = ${q3.toFixed(2)}</strong></p>
+                    </div>
+                </div>
+            `;
+            
+            // Paso 5: Resumen e interpretación
+            const iqr = q3 - q1;
+            stepsHTML += `
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>Resumen e interpretación</h4>
+                        <p>• <strong>Q1 = ${q1.toFixed(2)}</strong> - El 25% de los datos es ≤ ${q1.toFixed(2)}</p>
+                        <p>• <strong>Q2 = ${q2.toFixed(2)}</strong> - El 50% de los datos es ≤ ${q2.toFixed(2)} (mediana)</p>
+                        <p>• <strong>Q3 = ${q3.toFixed(2)}</strong> - El 75% de los datos es ≤ ${q3.toFixed(2)}</p>
+                        <div class="formula">Rango Intercuartílico (IQR) = Q3 - Q1 = ${q3.toFixed(2)} - ${q1.toFixed(2)} = ${iqr.toFixed(2)}</div>
+                        <p>El IQR representa el rango del 50% central de los datos.</p>
+                        <div class="highlight" style="margin-top: 10px;">
+                            <strong>Método utilizado:</strong> ${currentMethod === 'exclusive' ? 'Exclusivo (la mediana no se incluye al calcular Q1 y Q3)' : 'Inclusivo (la mediana se incluye al calcular Q1 y Q3)'}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            stepsContainer.innerHTML = stepsHTML;
+        }
+        
+        // Función para crear gráfico
+        function createChart(sortedData, q1, q2, q3) {
+            const ctx = document.getElementById('quartiles-chart').getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (quartilesChart) {
+                quartilesChart.destroy();
+            }
+            
+            // Crear diagrama de caja (box plot)
+            const min = Math.min(...sortedData);
+            const max = Math.max(...sortedData);
+            const iqr = q3 - q1;
+            
+            quartilesChart = new Chart(ctx, {
+                type: 'boxplot',
+                data: {
+                    labels: ['Distribución de Datos'],
+                    datasets: [{
+                        label: 'Diagrama de Caja',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgb(52, 152, 219)',
+                        borderWidth: 2,
+                        outlierColor: 'rgb(231, 76, 60)',
+                        padding: 20,
+                        itemRadius: 0,
+                        data: [[
+                            min,
+                            q1,
+                            q2,
+                            q3,
+                            max
+                        ]]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Diagrama de Caja (Box Plot) con Cuartiles',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const dataset = context.dataset;
+                                    const dataIndex = context.dataIndex;
+                                    const value = dataset.data[dataIndex];
+                                    
+                                    return [
+                                        `Mínimo: ${value[0].toFixed(2)}`,
+                                        `Q1: ${value[1].toFixed(2)}`,
+                                        `Mediana (Q2): ${value[2].toFixed(2)}`,
+                                        `Q3: ${value[3].toFixed(2)}`,
+                                        `Máximo: ${value[4].toFixed(2)}`,
+                                        `IQR: ${(value[3] - value[1]).toFixed(2)}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Valores'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Extender Chart.js para soportar box plots
+        Chart.register({
+            id: 'boxplot',
+            beforeInit: function(chart) {
+                chart.data.datasets.forEach(function(dataset, datasetIndex) {
+                    dataset.data = dataset.data.map(function(data) {
+                        return {
+                            min: data[0],
+                            q1: data[1],
+                            median: data[2],
+                            q3: data[3],
+                            max: data[4]
+                        };
+                    });
+                });
+            }
+        });
+        
+        // Definir el tipo de gráfico boxplot
+        Chart.controllers.boxplot = Chart.controllers.bar.extend({
+            draw: function() {
+                const ctx = this.chart.ctx;
+                const meta = this.getMeta();
+                const dataset = this.getDataset();
+                
+                meta.data.forEach(function(box, index) {
+                    const vm = box._view;
+                    const data = dataset.data[index];
+                    
+                    ctx.save();
+                    ctx.fillStyle = vm.backgroundColor;
+                    ctx.strokeStyle = vm.borderColor;
+                    ctx.lineWidth = vm.borderWidth;
+                    
+                    // Dibujar la caja
+                    const boxWidth = vm.width * 0.8;
+                    const boxLeft = vm.x - boxWidth / 2;
+                    const boxRight = vm.x + boxWidth / 2;
+                    
+                    // Dibujar el cuerpo de la caja (de Q1 a Q3)
+                    ctx.fillRect(boxLeft, vm.base - scaleValue(data.q3), boxWidth, scaleValue(data.q3 - data.q1));
+                    ctx.strokeRect(boxLeft, vm.base - scaleValue(data.q3), boxWidth, scaleValue(data.q3 - data.q1));
+                    
+                    // Dibujar la mediana
+                    ctx.beginPath();
+                    ctx.moveTo(boxLeft, vm.base - scaleValue(data.median));
+                    ctx.lineTo(boxRight, vm.base - scaleValue(data.median));
+                    ctx.stroke();
+                    
+                    // Dibujar los bigotes
+                    ctx.beginPath();
+                    ctx.moveTo(vm.x, vm.base - scaleValue(data.q3));
+                    ctx.lineTo(vm.x, vm.base - scaleValue(data.max));
+                    ctx.moveTo(vm.x - boxWidth/4, vm.base - scaleValue(data.max));
+                    ctx.lineTo(vm.x + boxWidth/4, vm.base - scaleValue(data.max));
+                    ctx.moveTo(vm.x, vm.base - scaleValue(data.q1));
+                    ctx.lineTo(vm.x, vm.base - scaleValue(data.min));
+                    ctx.moveTo(vm.x - boxWidth/4, vm.base - scaleValue(data.min));
+                    ctx.lineTo(vm.x + boxWidth/4, vm.base - scaleValue(data.min));
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                });
+                
+                function scaleValue(value) {
+                    return value * 5; // Factor de escala para visualización
+                }
+            }
+        });
+        
+        // Inicializar con el ejemplo cargado
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('data-input').value = exampleData.join(', ');
+            calculateQuartiles();
+        });
+    </script>
+</body>
+</html>
